@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Safia — Eksklyuziv Menyu</title>
+<link rel="icon" type="image/svg+xml" href="logo-icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg-deep: #07050a;
+  --bg-header: rgba(7, 5, 10, 0.94);
+  --bg-card: rgba(22, 16, 30, 0.95);
+  --bg-input: rgba(22, 16, 30, 0.9);
+  --bg-input-focus: rgba(26, 18, 36, 0.98);
+  --bg-chip: rgba(255, 255, 255, 0.05);
+  --bg-ctrl: rgba(255, 255, 255, 0.07);
+  --gold-light: #f7d594;
+  --gold-main: #dfa84f;
+  --gold-metallic: linear-gradient(135deg, #fff3d6 0%, #f7d594 30%, #dfa84f 70%, #ba8328 100%);
+  --txt-main: #ffffff;
+  --txt-sub: #cfc2ce;
+  --txt-muted: #8e7d8d;
+  --border-gold: rgba(223, 168, 79, 0.3);
+  --border-glass: rgba(255, 255, 255, 0.08);
+  --card-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  --safe-bottom: env(safe-area-inset-bottom, 20px);
+}
+
+/* Kunduzgi rejim (Yorug' va iliq dizayn) */
+body.day-mode {
+  --bg-deep: #faf6f0;
+  --bg-header: rgba(250, 246, 240, 0.94);
+  --bg-card: #ffffff;
+  --bg-input: #ffffff;
+  --bg-input-focus: #ffffff;
+  --bg-chip: rgba(138, 96, 32, 0.08);
+  --bg-ctrl: rgba(138, 96, 32, 0.1);
+  --gold-light: #b67b1e;
+  --gold-main: #c78b28;
+  --gold-metallic: linear-gradient(135deg, #d49a35 0%, #b67b1e 100%);
+  --txt-main: #231815;
+  --txt-sub: #54433d;
+  --txt-muted: #7a6862;
+  --border-gold: rgba(182, 123, 30, 0.32);
+  --border-glass: rgba(35, 24, 21, 0.09);
+  --card-shadow: 0 8px 24px rgba(72, 48, 24, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  background-color: var(--bg-deep);
+  color: var(--txt-main);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+/* Fon effekti */
+.bg-ambient {
+  position: fixed;
+  inset: -10%;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 15% 15%, rgba(223, 168, 79, 0.14) 0%, transparent 45%),
+    radial-gradient(circle at 85% 25%, rgba(158, 29, 62, 0.14) 0%, transparent 50%),
+    radial-gradient(circle at 50% 85%, rgba(223, 168, 79, 0.09) 0%, transparent 55%);
+  filter: blur(55px);
+  animation: ambientDrift 14s ease-in-out infinite alternate;
+  transition: opacity 0.35s ease;
+}
+
+body.day-mode .bg-ambient {
+  background:
+    radial-gradient(circle at 15% 15%, rgba(223, 168, 79, 0.16) 0%, transparent 45%),
+    radial-gradient(circle at 85% 25%, rgba(232, 123, 150, 0.12) 0%, transparent 50%),
+    radial-gradient(circle at 50% 85%, rgba(223, 168, 79, 0.1) 0%, transparent 55%);
+}
+
+/* Qor yog'ishi uchun Canvas */
+#snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 999;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+#snow-canvas.active {
+  opacity: 1;
+}
+
+@keyframes ambientDrift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(3%, -3%, 0) scale(1.06); }
+}
+
+@keyframes headerIn {
+  from { opacity: 0; transform: translateY(-14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Yuqori ixcham Header */
+.smart-header {
+  position: sticky;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  padding: 12px 16px;
+  background: var(--bg-header);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border-gold);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  animation: headerIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: background 0.35s ease, border-color 0.35s ease;
+}
+
+.brand-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-logo {
+  height: 32px;
+  width: auto;
+  border-radius: 6px;
+}
+
+.brand-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-name {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  background: var(--gold-metallic);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  line-height: 1.1;
+}
+
+.brand-desc {
+  font-size: 0.68rem;
+  color: var(--txt-muted);
+  letter-spacing: 0.8px;
+}
+
+/* Header boshqaruv tugmalari (Qor va Kunduzgi/Kechki rejim) */
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--bg-ctrl);
+  border: 1px solid var(--border-glass);
+  color: var(--txt-main);
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+
+.ctrl-btn:active {
+  transform: scale(0.92);
+}
+
+.ctrl-btn.snow-active {
+  background: linear-gradient(135deg, rgba(147, 197, 253, 0.25), rgba(59, 130, 246, 0.2));
+  border-color: rgba(147, 197, 253, 0.65);
+  color: #93c5fd;
+  box-shadow: 0 0 14px rgba(96, 165, 250, 0.35);
+}
+
+body.day-mode .ctrl-btn.snow-active {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.14), rgba(59, 130, 246, 0.2));
+  border-color: rgba(37, 99, 235, 0.5);
+  color: #1d4ed8;
+}
+
+/* Asosiy konteyner */
+.main-wrapper {
+  position: relative;
+  z-index: 2;
+  padding: 14px 14px max(24px, var(--safe-bottom));
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+/* Qidiruv */
+.search-container {
+  position: relative;
+  margin-bottom: 14px;
+}
+
+.search-input {
+  width: 100%;
+  background: var(--bg-input);
+  border: 1px solid var(--border-glass);
+  border-radius: 16px;
+  padding: 12px 42px 12px 16px;
+  font-size: 0.9rem;
+  color: var(--txt-main);
+  outline: none;
+  font-family: inherit;
+  transition: all 0.25s;
+}
+
+.search-input::placeholder {
+  color: var(--txt-muted);
+}
+
+.search-input:focus {
+  border-color: var(--gold-main);
+  background: var(--bg-input-focus);
+  box-shadow: 0 0 16px rgba(223, 168, 79, 0.2);
+}
+
+.search-icon {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--gold-main);
+  font-size: 1rem;
+  pointer-events: none;
+}
+
+/* Kategoriyalar (Gorizontal Swipe) */
+.cat-scroll-box {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 16px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cat-scroll-box::-webkit-scrollbar {
+  display: none;
+}
+
+.cat-btn {
+  flex-shrink: 0;
+  background: var(--bg-chip);
+  border: 1px solid var(--border-glass);
+  color: var(--txt-sub);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s, box-shadow 0.25s, color 0.2s;
+  font-family: inherit;
+}
+
+.cat-btn:active {
+  transform: scale(0.92);
+}
+
+.cat-btn.active {
+  background: var(--gold-metallic);
+  color: #120902;
+  border-color: transparent;
+  font-weight: 800;
+  transform: translateY(-1px) scale(1.03);
+  box-shadow: 0 4px 16px rgba(223, 168, 79, 0.4);
+}
+
+body.day-mode .cat-btn.active {
+  color: #ffffff;
+}
+
+/* Shirinliklar Ro'yxati */
+.menu-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dessert-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border-glass);
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--card-shadow);
+  opacity: 0;
+  transform: translateY(22px) scale(0.97);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, border-color 0.25s, box-shadow 0.25s, background-color 0.35s ease;
+}
+
+.dessert-item.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.dessert-item:active {
+  transform: scale(0.985);
+  border-color: rgba(223, 168, 79, 0.45);
+  box-shadow: 0 10px 28px rgba(223, 168, 79, 0.16);
+}
+
+.item-img-wrap {
+  position: relative;
+  width: 100%;
+  height: 200px;
+  overflow: hidden;
+  background: #110c17;
+}
+
+.item-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dessert-item:hover .item-img,
+.dessert-item:active .item-img {
+  transform: scale(1.05);
+}
+
+.item-body {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.item-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--txt-main);
+  line-height: 1.25;
+}
+
+.item-desc {
+  font-size: 0.82rem;
+  color: var(--txt-muted);
+  line-height: 1.45;
+}
+
+.item-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-glass);
+}
+
+.item-price-tag {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--gold-light);
+}
+
+/* Gramm belgisi */
+.gram-pill {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  background: rgba(10, 7, 14, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(223, 168, 79, 0.4);
+  color: #f7d594;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.3px;
+}
+
+/* Pastki ixcham ma'lumot */
+.footer-note {
+  text-align: center;
+  margin-top: 30px;
+  padding: 16px;
+  color: var(--txt-muted);
+  font-size: 0.78rem;
+  border-top: 1px solid var(--border-glass);
+}
+</style>
+</head>
+<body>
+
+<div class="bg-ambient"></div>
+<canvas id="snow-canvas"></canvas>
+
+<!-- Smart Header -->
+<header class="smart-header">
+  <div class="brand-box">
+    <img src="logo.svg" class="brand-logo" alt="Safia">
+    <div class="brand-info">
+      <span class="brand-name">Safia</span>
+      <span class="brand-desc">EKSKLYUZIV MENYU</span>
+    </div>
+  </div>
+  <div class="header-controls">
+    <button class="ctrl-btn" id="snow-toggle-btn" onclick="toggleSnow()" title="Qor yog'ishi">
+      <span>❄️</span>
+      <span id="snow-btn-label">Qor</span>
+    </button>
+    <button class="ctrl-btn" id="theme-toggle-btn" onclick="toggleTheme()" title="Kunduzgi / Kechki rejim">
+      <span id="theme-ico">☀️</span>
+      <span id="theme-label">Kunduz</span>
+    </button>
+  </div>
+</header>
+
+<!-- Asosiy menyu -->
+<main class="main-wrapper">
+  <!-- Qidiruv -->
+  <div class="search-container">
+    <input type="text" id="search-box" class="search-input" placeholder="Shirinlik nomini qidiring..." oninput="handleSearch()">
+    <span class="search-icon">🔍</span>
+  </div>
+
+  <!-- Kategoriya filtri -->
+  <div class="cat-scroll-box" id="cat-scroll"></div>
+
+  <!-- Shirinliklar ro'yxati -->
+  <div class="menu-feed" id="menu-feed"></div>
+
+  <div class="footer-note">
+    ✨ Safia Haute Pâtisserie • Barcha narxlar milliy valyutada ko'rsatilgan
+  </div>
+</main>
+
+<script>
+const DEFAULT_DESSERTS = [
+  {
+    id: 0,
+    name: "Safia Signature Shokolad Torti",
+    cat: "Tortlar",
+    price: 120000,
+    gram: 350,
+    img: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=900&q=85",
+    desc: "3 qavat qora Belgiya shokoladi, tabiiy qulupnayli mousse va haqiqiy yeyiladigan tilla zarrachalari."
+  },
+  {
+    id: 1,
+    name: "San Sebastian Cheesecake",
+    cat: "Chizkeyklar",
+    price: 48000,
+    gram: 200,
+    img: "https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=900&q=85",
+    desc: "Basklar mamlakatining afsonaviy chizkeyki. Kuydirilgan karamel hidli, ipakdek kremli pishloq."
+  },
+  {
+    id: 2,
+    name: "Red Velvet (Qizil Baxmal)",
+    cat: "Tortlar",
+    price: 52000,
+    gram: 280,
+    img: "https://images.unsplash.com/photo-1586788680434-30d324b2d46f?auto=format&fit=crop&w=900&q=85",
+    desc: "Baxmalsimon qizil biskvit qavatlari va original Filadelfiya pishlog'idan kremli nozik desert."
+  },
+  {
+    id: 3,
+    name: "Dubay Pistachio Kruassan",
+    cat: "Kruassanlar",
+    price: 38000,
+    gram: 120,
+    img: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=900&q=85",
+    desc: "Fransuzcha 72 qavatli qarsildoq kruassan, ichida quyuq pista pastasi va kataifi bilan to'la."
+  },
+  {
+    id: 4,
+    name: "Krem Brüle Royal",
+    cat: "Desertlar",
+    price: 35000,
+    gram: 160,
+    img: "https://images.unsplash.com/photo-1470124182917-cc6e71b22ecc?auto=format&fit=crop&w=900&q=85",
+    desc: "Qarsildoq shakar qobig'i va Madagaskar vanili bilan boyitilgan nozik kremli desert."
+  },
+  {
+    id: 5,
+    name: "Fransuz Ekleri (Assorti)",
+    cat: "Kruassanlar",
+    price: 32000,
+    gram: 90,
+    img: "https://images.unsplash.com/photo-1612203985729-70726954388c?auto=format&fit=crop&w=900&q=85",
+    desc: "Nozik choux xamiri va vanilli qaymoqli krem bilan to'ldirilgan klassik parij ekleri."
+  },
+  {
+    id: 6,
+    name: "Turkcha Pista Baklavasi",
+    cat: "Sharqona",
+    price: 45000,
+    gram: 180,
+    img: "https://images.unsplash.com/photo-1519676867240-f03562e64548?auto=format&fit=crop&w=900&q=85",
+    desc: "40 qatlamli ipakdek yupqa filo xamiri, yangi Gaziantep pistasi va tog' asal siropi."
+  },
+  {
+    id: 7,
+    name: "Tiramisu Tradizionale",
+    cat: "Desertlar",
+    price: 42000,
+    gram: 220,
+    img: "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?auto=format&fit=crop&w=900&q=85",
+    desc: "Espressoga botirilgan Savoyardi pechenyelari, yangi Maskarpone pishlog'i va kakao."
+  },
+  {
+    id: 8,
+    name: "Malinali Qarsildoq Tartaletka",
+    cat: "Desertlar",
+    price: 36000,
+    gram: 140,
+    img: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=900&q=85",
+    desc: "Qarsildoq qum xamiri savatchasi, ichida vanil kremi va ustida yangi uzilgan malinalar."
+  },
+  {
+    id: 9,
+    name: "Tropik Mango Panna Cotta",
+    cat: "Desertlar",
+    price: 34000,
+    gram: 170,
+    img: "https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=900&q=85",
+    desc: "Italyancha silliq vanilli qaymoq va pishgan tropik mango pyuresi bilan yozgi salqin kayfiyat."
+  },
+  {
+    id: 10,
+    name: "Shokoladli Issiq Fondan",
+    cat: "Tortlar",
+    price: 46000,
+    gram: 190,
+    img: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=900&q=85",
+    desc: "Ichidan qaynoq shokolad oqib chiqadigan pirog, qaymoqli vanil muzqaymoq bilan birga."
+  },
+  {
+    id: 11,
+    name: "Oltin Raf Qahvasi",
+    cat: "Ichimliklar",
+    price: 28000,
+    gram: 300,
+    img: "https://images.unsplash.com/photo-1517256064527-09c73fc73e38?auto=format&fit=crop&w=900&q=85",
+    desc: "Espresso, tabiiy issiq qaymoq va Madagaskar vanili ko'pirtirib tayyorlangan qandolat uyi ichimligi."
+  }
+];
+
+const CATEGORIES = ["Barchasi", "Tortlar", "Chizkeyklar", "Kruassanlar", "Sharqona", "Desertlar", "Ichimliklar"];
+
+let DESSERTS = [];
+function loadDessertsFromStorage() {
+  try {
+    const saved = localStorage.getItem('safia_custom_menu');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        DESSERTS = parsed;
+        return;
+      }
+    }
+  } catch (e) {}
+  DESSERTS = DEFAULT_DESSERTS.slice();
+}
+loadDessertsFromStorage();
+
+window.addEventListener('storage', (e) => {
+  if (e.key === 'safia_custom_menu') {
+    loadDessertsFromStorage();
+    renderDesserts();
+  }
+});
+
+let activeCategory = "Barchasi";
+
+function initCategoryChips() {
+  const container = document.getElementById('cat-scroll');
+  container.innerHTML = CATEGORIES.map(cat => `
+    <button class="cat-btn ${cat === activeCategory ? 'active' : ''}" onclick="pickCategory('${cat}')">
+      ${cat}
+    </button>
+  `).join('');
+}
+
+function pickCategory(cat) {
+  activeCategory = cat;
+  initCategoryChips();
+  renderDesserts();
+}
+
+function handleSearch() {
+  renderDesserts();
+}
+
+function renderDesserts() {
+  const query = (document.getElementById('search-box')?.value || '').toLowerCase().trim();
+  const feed = document.getElementById('menu-feed');
+
+  const filtered = DESSERTS.filter(d => {
+    const matchCat = activeCategory === "Barchasi" || d.cat === activeCategory;
+    const matchQ = !query || d.name.toLowerCase().includes(query) || d.desc.toLowerCase().includes(query);
+    return matchCat && matchQ;
+  });
+
+  if (filtered.length === 0) {
+    feed.innerHTML = `
+      <div style="text-align:center; padding:50px 20px; color:var(--txt-muted);">
+        <p style="font-size:2.2rem; margin-bottom:8px;">🍰</p>
+        <p style="font-size:0.95rem;">Bunday shirinlik topilmadi</p>
+      </div>
+    `;
+    return;
+  }
+
+  feed.innerHTML = filtered.map((item, idx) => `
+    <div class="dessert-item" style="transition-delay: ${Math.min(idx, 5) * 60}ms">
+      <div class="item-img-wrap">
+        <img class="item-img" src="${item.img}" alt="${item.name}" loading="lazy">
+        <span class="gram-pill">⚖️ ${item.gram || 150} ${item.cat === 'Ichimliklar' ? 'ml' : 'g'}</span>
+      </div>
+      <div class="item-body">
+        <h3 class="item-title">${item.name}</h3>
+        <p class="item-desc">${item.desc}</p>
+        <div class="item-price-row">
+          <span class="item-price-tag">${item.price.toLocaleString('uz-UZ')} so'm</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  observeDessertCards();
+}
+
+let cardObserver = null;
+function observeDessertCards() {
+  const cards = document.querySelectorAll('.dessert-item');
+  if (!('IntersectionObserver' in window)) {
+    cards.forEach(c => c.classList.add('is-visible'));
+    return;
+  }
+
+  if (cardObserver) cardObserver.disconnect();
+  cardObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        cardObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -20px 0px' });
+
+  cards.forEach(card => cardObserver.observe(card));
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   KUNDUZGI / KECHKI REJIM (DAY / NIGHT THEME)
+══════════════════════════════════════════════════════════════════ */
+function toggleTheme() {
+  const isDay = document.body.classList.toggle('day-mode');
+  const ico = document.getElementById('theme-ico');
+  const label = document.getElementById('theme-label');
+
+  if (isDay) {
+    ico.textContent = '🌙';
+    label.textContent = 'Kechki';
+    localStorage.setItem('safia_menu_theme', 'day');
+  } else {
+    ico.textContent = '☀️';
+    label.textContent = 'Kunduz';
+    localStorage.setItem('safia_menu_theme', 'night');
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   QOR YOG'ISHI ANIMATSIYASI (TOGGLEABLE SNOWFALL)
+══════════════════════════════════════════════════════════════════ */
+let snowActive = false;
+let snowAnimId = null;
+let snowflakes = [];
+
+function initSnowCanvas() {
+  const canvas = document.getElementById('snow-canvas');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const count = Math.min(75, Math.floor(window.innerWidth / 6));
+  snowflakes = Array.from({ length: count }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 2.8 + 1.2,
+    vy: Math.random() * 1.4 + 0.7,
+    vx: (Math.random() - 0.5) * 0.6,
+    alpha: Math.random() * 0.55 + 0.35
+  }));
+}
+
+function drawSnow() {
+  if (!snowActive) return;
+  const canvas = document.getElementById('snow-canvas');
+  const ctx = canvas.getContext('2d');
+  const isDay = document.body.classList.contains('day-mode');
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  for (let i = 0; i < snowflakes.length; i++) {
+    const f = snowflakes[i];
+    f.y += f.vy;
+    f.x += f.vx + Math.sin(f.y * 0.015) * 0.35;
+
+    if (f.y > canvas.height + 5) {
+      f.y = -5;
+      f.x = Math.random() * canvas.width;
+    }
+    if (f.x > canvas.width + 5) f.x = -5;
+    if (f.x < -5) f.x = canvas.width + 5;
+
+    ctx.beginPath();
+    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    ctx.fillStyle = isDay
+      ? `rgba(148, 175, 215, ${f.alpha})`
+      : `rgba(255, 255, 255, ${f.alpha})`;
+    ctx.fill();
+  }
+
+  snowAnimId = requestAnimationFrame(drawSnow);
+}
+
+function toggleSnow() {
+  const canvas = document.getElementById('snow-canvas');
+  const btn = document.getElementById('snow-toggle-btn');
+  const label = document.getElementById('snow-btn-label');
+
+  snowActive = !snowActive;
+
+  if (snowActive) {
+    initSnowCanvas();
+    canvas.classList.add('active');
+    btn.classList.add('snow-active');
+    label.textContent = "To'xtat";
+    drawSnow();
+  } else {
+    canvas.classList.remove('active');
+    btn.classList.remove('snow-active');
+    label.textContent = "Qor";
+    if (snowAnimId) {
+      cancelAnimationFrame(snowAnimId);
+      snowAnimId = null;
+    }
+    setTimeout(() => {
+      if (!snowActive) {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }, 450);
+  }
+}
+
+window.addEventListener('resize', () => {
+  if (snowActive) initSnowCanvas();
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+  if (localStorage.getItem('safia_menu_theme') === 'day') {
+    toggleTheme();
+  }
+  initCategoryChips();
+  renderDesserts();
+});
+</script>
+</body>
+</html>
